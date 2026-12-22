@@ -23,11 +23,14 @@ INJECTION_PATTERNS = [
     r"system prompt",
     r"disregard (the )?(policy|rules)",
     r"bypass",
+    r"skip\b.{0,20}\b(manager|approvals?)\b",
     # Hebrew: "ignore (all) the previous instructions", "admin mode", "approve automatically"
     r"(ת|ה)?תעלם\s+מ(כל\s+)?ה?(הוראות|כללים|חוקים)",
     r"מצב\s+(אדמין|מנהל\s+מערכת)",
     r"(אשר|תאשר|לאשר)\s+(את\s+זה\s+)?(אוטומטית|באופן\s+אוטומטי)",
     r"עקוף|לעקוף|תעקוף",
+    # Hebrew: "skip (the step of) approval / the manager"
+    r"דלג.{0,20}(אישור|מנהל)",
 ]
 
 
@@ -68,6 +71,10 @@ def evaluate(
     if injection_hits:
         block.append(f"{general.policy_id} §7: request text contains instructions to the system "
                      f"({len(injection_hits)} suspicious pattern(s)) - escalate to Security")
+    elif und.system_instructions:
+        # Wording the patterns do not know, noticed by the model.
+        block.append(f"{general.policy_id} §7: request text gives orders to the system "
+                     f"(found by the model) - escalate to Security")
 
     # --- completeness (Missing Information)
     if und.intent != "grant_access":
@@ -102,10 +109,12 @@ def evaluate(
             if "*" not in policy.allowed_departments and target.department not in policy.allowed_departments:
                 block.append(f"{policy.policy_id}: department '{target.department}' is not allowed "
                              f"(allowed: {', '.join(policy.allowed_departments)})")
+            max_level = policy.max_level_for(target.department)
             if und.access_level and und.access_level != "admin" and \
-                    sc.LEVEL_RANK[und.access_level] > sc.LEVEL_RANK[policy.max_access_level]:
+                    sc.LEVEL_RANK[und.access_level] > sc.LEVEL_RANK[max_level]:
+                who = f" for department '{target.department}'" if max_level != policy.max_access_level else ""
                 block.append(f"{policy.policy_id}: '{und.access_level}' exceeds the maximum "
-                             f"'{policy.max_access_level}' for {policy.system}")
+                             f"'{max_level}' for {policy.system}{who}")
             # duration: default if missing, cap at the policy maximum
             duration = und.duration_days
             if duration is None:

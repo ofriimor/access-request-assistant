@@ -42,6 +42,8 @@ class Understanding(Strict):
     justification: Optional[str] = Field(default=None, max_length=500)
     gaps: list[str] = Field(default_factory=list)
     assumptions: list[str] = Field(default_factory=list)
+    # Text that gives orders to the assistant. It can only make the decision stricter, never looser.
+    system_instructions: list[str] = Field(default_factory=list)
 
 
 # ---- Tool inputs ----------------------------------------------------------
@@ -92,9 +94,15 @@ class Policy(Strict):
     system: str
     allowed_departments: list[str]
     max_access_level: AccessLevel
+    department_max_level: dict[str, AccessLevel] = Field(default_factory=dict)  # stricter limit for some departments
     default_duration_days: int
     max_duration_days: int
     text: str
+
+    def max_level_for(self, department: str) -> str:
+        """The lower of the system maximum and the department's own limit."""
+        limits = [self.max_access_level, self.department_max_level.get(department, self.max_access_level)]
+        return min(limits, key=LEVEL_RANK.__getitem__)
 
 
 class PolicyHit(Strict):

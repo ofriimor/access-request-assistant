@@ -1,0 +1,14 @@
+{
+  "description": "Marketing may only read the CRM; Sales and Support may write (POL-CRM-01)",
+  "request": {
+    "requester_id": "u1005",
+    "target_user_id": "u1005",
+    "request_text": "I need to edit accounts in the CRM for 30 days because I am cleaning up campaign contacts"
+  },
+  "expect": {
+    "status": "BLOCKED",
+    "system": "crm",
+    "access_level": "write",
+    "reason_contains": "exceeds the maximum 'read'"
+  }
+}

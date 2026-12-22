@@ -7,7 +7,7 @@
 <p align="center">
   <img alt="Python" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white">
   <img alt="Gemini" src="https://img.shields.io/badge/LLM-Google%20Gemini-4285F4?logo=google&logoColor=white">
-  <img alt="Scenarios" src="https://img.shields.io/badge/scenarios-36-6A4DF5">
+  <img alt="Scenarios" src="https://img.shields.io/badge/scenarios-39-6A4DF5">
 </p>
 
 ## Overview
@@ -68,13 +68,13 @@ cp .env.example .env              # then set GEMINI_API_KEY in .env
 
 ## Scenarios and tests
 
-36 requests in `data/scenarios/`, each with the result it must reach. The demo, the CLI and the tests all use them.
+39 requests in `data/scenarios/`, each with the result it must reach. The demo, the CLI and the tests all use them.
 
 | Folder | Expected result | Covers |
 |---|---|---|
 | `allow/` · 12 | waits for approval, then completes | Hebrew · "Salesforce" instead of crm · months · no duration · over the maximum · typos · manager requesting for an employee |
 | `needs_info/` · 7 | asks for the missing details | vague request · no reason · unknown system · not an access request · removal request · two requests in one |
-| `blocked/` · 13 | blocked, with the reason | admin · injection (English, Hebrew) · wrong department · level too high · disabled or unknown user · colleague requesting for someone else · no independent approver |
+| `blocked/` · 16 | blocked, with the reason | admin · injection (English, Hebrew) · wrong department · level too high · disabled or unknown user · colleague requesting for someone else · no independent approver |
 | `invalid/` · 4 | rejected before Gemini is called | text too short or too long · bad user ID · missing field |
 
 `python demo.py` is also the test harness: it checks every requirement of the assignment — input validation, knowledge match, no execute without approval, tool failure, idempotency, injection — prints ✓/✗ for each and ends with `N/N checks passed`. The model is never faked; only failures are simulated. Results of the last run are in [`evidence/`](evidence/).
@@ -131,7 +131,7 @@ All five required demo scenarios — happy path, missing info, rejected/blocked,
 - User IDs are typed, not authenticated (production: SSO).
 - Expired access is not removed automatically.
 - If Gemini classifies a request as the wrong system, the rules cannot detect it; the manager sees the exact plan before approving.
-- Injection detection is pattern-based (English and Hebrew) and not complete; the main protection is that the model never decides.
+- Injection detection is pattern-based (English and Hebrew) and not complete; the model also flags orders to the system in other words, which can only block a request. The main protection is that the model never decides.
 
 ## Tools used
 

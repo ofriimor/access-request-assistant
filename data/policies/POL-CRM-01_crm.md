@@ -3,6 +3,7 @@ title: CRM Access Policy
 system: crm
 allowed_departments: Sales, Support, Marketing
 max_access_level: write
+department_max_level: Marketing=read
 default_duration_days: 90
 max_duration_days: 180
 ---

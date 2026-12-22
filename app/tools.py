@@ -43,12 +43,20 @@ def parse_policy(path: Path) -> sc.Policy:
         if ":" in line:
             k, v = line.split(":", 1)
             meta[k.strip()] = v.strip()
+    departments = [d.strip() for d in meta["allowed_departments"].split(",")]
+    department_max = {}
+    for item in filter(None, meta.get("department_max_level", "").split(",")):
+        name, _, level = (part.strip() for part in item.partition("="))
+        if name not in departments:            # a typo must not silently remove a limit
+            raise ValueError(f"{path.name}: department_max_level names unknown department '{name}'")
+        department_max[name] = level
     return sc.Policy(
         policy_id=meta["id"],
         title=meta["title"],
         system=meta["system"],
-        allowed_departments=[d.strip() for d in meta["allowed_departments"].split(",")],
+        allowed_departments=departments,
         max_access_level=meta["max_access_level"],
+        department_max_level=department_max,
         default_duration_days=int(meta["default_duration_days"]),
         max_duration_days=int(meta["max_duration_days"]),
         text=body.strip(),

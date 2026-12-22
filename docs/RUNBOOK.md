@@ -83,4 +83,4 @@ To add a case, add a JSON file to the right folder; no code change is needed.
 - If the direct manager submits a request, the manager's own manager must approve it.
 - Directory and policies are local files simulating an IdP / ITSM; no file locking for concurrent writers.
 - Expiry dates are recorded, but there is no automatic revocation job.
-- Injection detection is a heuristic; safety relies on the deterministic Guard, closed enums and tool schemas.
+- Injection detection is a heuristic (patterns, plus a flag from the model that can only block); safety relies on the deterministic Guard, closed enums and tool schemas.
