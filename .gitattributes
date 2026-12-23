@@ -1,3 +1,4 @@
 # Reports written by the app, not source code
-evidence/** linguist-generated
-*.j2 linguist-language=Jinja
+evidence/** linguist-generated=true linguist-detectable=false
+*.html linguist-detectable=false
+*.j2 linguist-detectable=false
