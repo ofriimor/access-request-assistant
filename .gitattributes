@@ -1,0 +1,3 @@
+# Reports written by the app, not source code
+evidence/** linguist-generated
+*.j2 linguist-language=Jinja
