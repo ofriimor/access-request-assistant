@@ -14,7 +14,7 @@
 
 An employee writes what they need, in English or Hebrew — *"I need write access to the CRM for 90 days because I am taking over the northern region accounts."* — and the assistant understands it with Google Gemini, checks it against the policies and the directory, waits for the manager to approve the exact plan, grants the access, verifies it and records every step.
 
-**The LLM understands, the code decides, a human approves.** Gemini only turns text into fields; plain, testable rules decide; nothing changes without approval.
+**The LLM understands, the code decides, a human approves.** Gemini only turns text into fields; plain, testable rules decide; nothing changes without approval. This proof of concept simulates access grants and is not a production authorization service.
 
 ## Quick start
 
@@ -31,6 +31,16 @@ cp .env.example .env              # then set GEMINI_API_KEY in .env
 | Your own request, approved by you as the manager | `python -m app interactive` |
 | One scenario / all scenarios | `python -m app scenario <name>` · `python -m app scenario --all` |
 | Clean state | `python -m app reset` |
+
+### Local checks without an API key
+
+The demo and language-understanding scenarios need access to Gemini. To verify the configuration loader and the intake gate without sending prompts to an external service, run:
+
+```bash
+python -m pytest tests/test_config.py tests/test_scenarios.py::test_invalid_input -q
+```
+
+These checks cover configuration precedence and rejection of invalid input before the model is called. They do not validate the full workflow or prove model quality. For full integration coverage, configure Gemini and run `python -m pytest -rs`; review skipped tests as well as failures. A skipped model test is not evidence of a passing control.
 
 ## Architecture
 
@@ -105,7 +115,7 @@ All five required demo scenarios — happy path, missing info, rejected/blocked,
 
 | Given design | As built | Why |
 |---|---|---|
-| Plan: build a plan and choose a tool | Rules decide; Gemini only understands | Predictable, testable, immune to injection |
+| Plan: build a plan and choose a tool | Rules decide; Gemini only understands | Predictable and testable; deterministic authorization limits the impact of malicious model input |
 | Approve: human approval | Bound to the plan hash; the manager's manager approves when the manager submitted | Approve exactly what runs; no self-approval |
 | Execute: a tool that changes state | Rules re-checked on fresh data first | Changes after the approval cannot slip through |
 | Retrieve: local knowledge | TF-IDF over 5 policies | Simple, transparent, no extra services |
